@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BotaoAdicionar } from "../../components/ui/BotaoAdicionar";
 import { PageHeader } from "../../components/ui/PageHeader";
@@ -8,6 +8,7 @@ import { FilterBar } from "../../components/ui/filters/FilterBar";
 import { SearchFilter } from "../../components/ui/filters/SearchFilter";
 import { SelectFilter } from "../../components/ui/filters/SelectFilter";
 import { revendedoraApi } from "../../service/revendedoraApi";
+import { categoriaApi } from "../../service/categoriaApi";
 import { useListFilters } from "../../hooks/useListFilters";
 import { usuarioEhAdmin } from "../../utils/perfil";
 import styles from "./Revendedoras.module.css";
@@ -18,13 +19,22 @@ const POR_PAGINA = 10;
 
 const FILTROS_PADRAO = {
     busca: "",
-    atividade: ""
+    atividade: "",
+    ordem: "",
+    categoria: ""
 };
 
 const OPCOES_ATIVIDADE = [
     { value: "", label: "Todos" },
     { value: "true", label: "Ativo" },
     { value: "false", label: "Inativo" }
+];
+
+// "Alfabética" = sem o parâmetro ordem; o backend ordena por nome.
+const OPCOES_ORDEM = [
+    { value: "", label: "Alfabética" },
+    { value: "desc", label: "Mais vendidas" },
+    { value: "asc", label: "Menos vendidas" }
 ];
 
 function formatarData(data) {
@@ -65,47 +75,44 @@ function revendedoraAtiva(revendedora) {
 export function Revendedoras() {
     const navigate = useNavigate();
     const [revendedoras, setRevendedoras] = useState([]);
+    const [totalPaginas, setTotalPaginas] = useState(1);
     const [carregando, setCarregando] = useState(true);
+    const [categorias, setCategorias] = useState([]);
     const { valores, pagina, setFilter, setPagina, limpar, temFiltrosAtivos } = useListFilters(FILTROS_PADRAO);
 
+    // Filtro de categoria só existe com ordem por vendas; em "Alfabética" não é enviado.
+    const ordenaPorVendas = Boolean(valores.ordem);
+
     useEffect(() => {
-        let ignore = false;
-
-        async function carregarRevendedoras() {
-            try {
-                const lista = await revendedoraApi.listarRevendedoras();
-                if (!ignore) setRevendedoras(lista);
-            } catch {
-                // erro exibido pelo interceptor global
-            } finally {
-                if (!ignore) setCarregando(false);
-            }
-        }
-
-        carregarRevendedoras();
-        return () => { ignore = true; };
+        categoriaApi.listarCategorias()
+            .then((lista) => setCategorias(lista ?? []))
+            .catch(() => setCategorias([]));
     }, []);
 
-    const filtradas = useMemo(() => {
-        const termo = valores.busca.trim().toLocaleLowerCase("pt-BR");
+    useEffect(() => {
+        const controller = new AbortController();
 
-        return revendedoras.filter((revendedora) => {
-            const atividade = revendedoraAtiva(revendedora);
-            const correspondeAoTermo = !termo || [
-                revendedora.nome,
-                revendedora.email,
-                revendedora.telefone,
-                formatarEndereco(revendedora)
-            ].some((valor) => String(valor ?? "").toLocaleLowerCase("pt-BR").includes(termo));
-            const correspondeAtividade = !valores.atividade || String(atividade) === valores.atividade;
+        revendedoraApi.listarRevendedorasMaisVendas({
+            nome: valores.busca.trim() || undefined,
+            ativo: valores.atividade || undefined,
+            ordem: valores.ordem || undefined,
+            categoriaId: ordenaPorVendas ? valores.categoria || undefined : undefined,
+            page: pagina - 1,
+            size: POR_PAGINA
+        }, { signal: controller.signal })
+            .then((resposta) => {
+                setRevendedoras(resposta.content ?? []);
+                setTotalPaginas(Math.max(1, resposta.totalPages ?? 1));
+            })
+            .catch(() => {
+                // erro exibido pelo interceptor global
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setCarregando(false);
+            });
 
-            return correspondeAoTermo && correspondeAtividade;
-        });
-    }, [revendedoras, valores]);
-
-    const totalPaginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA));
-    const paginaEfetiva = Math.min(pagina, totalPaginas);
-    const revendedorasDaPagina = filtradas.slice((paginaEfetiva - 1) * POR_PAGINA, paginaEfetiva * POR_PAGINA);
+        return () => controller.abort();
+    }, [valores.busca, valores.atividade, valores.ordem, valores.categoria, ordenaPorVendas, pagina]);
 
     const funcaoRender = {
         render: (row, coluna) => {
@@ -172,15 +179,32 @@ export function Revendedoras() {
                         onChange={(valor) => setFilter("atividade", valor)}
                         opcoes={OPCOES_ATIVIDADE}
                     />
+                    <SelectFilter
+                        rotulo="Ordem"
+                        valor={valores.ordem}
+                        onChange={(valor) => setFilter("ordem", valor)}
+                        opcoes={OPCOES_ORDEM}
+                    />
+                    {ordenaPorVendas && (
+                        <SelectFilter
+                            rotulo="Categoria"
+                            valor={valores.categoria}
+                            onChange={(valor) => setFilter("categoria", valor)}
+                            opcoes={[
+                                { value: "", label: "Todas" },
+                                ...categorias.map((c) => ({ value: String(c.id), label: c.nome }))
+                            ]}
+                        />
+                    )}
                 </FilterBar>
 
                 {carregando ? (
                     <div className={styles.emptyState}>Carregando revendedoras...</div>
-                ) : revendedorasDaPagina.length > 0 ? (
+                ) : revendedoras.length > 0 ? (
                     <Table
                         colunas={colunas}
                         funcaoRender={funcaoRender}
-                        data={revendedorasDaPagina}
+                        data={revendedoras}
                         onRowClick={(row) => navigate(`/contribuintes/revendedoras/${row.id ?? row.idRevendedora}`)}
                     />
                 ) : (
@@ -192,7 +216,7 @@ export function Revendedoras() {
                 )}
 
                 <Pagination
-                    paginaAtual={paginaEfetiva}
+                    paginaAtual={pagina}
                     totalPaginas={totalPaginas}
                     aoMudarPagina={setPagina}
                 />

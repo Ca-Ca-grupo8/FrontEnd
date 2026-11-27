@@ -35,6 +35,7 @@ const FILTROS_PADRAO = {
     joiaStatus: '',
     dataInicio: '',
     dataFim: '',
+    maisVendidos: '',
     ordem: 'asc'
 };
 
@@ -49,6 +50,12 @@ const OPCOES_STATUS = [
 const OPCOES_ORDEM = [
     { value: 'asc', label: 'A - Z' },
     { value: 'desc', label: 'Z - A' }
+];
+
+const OPCOES_VENDAS = [
+    { value: '', label: 'Todos' },
+    { value: 'true', label: 'Mais vendidos' },
+    { value: 'false', label: 'Menos vendidos' }
 ];
 
 const comOpcaoTodos = (itens) => [
@@ -218,6 +225,12 @@ export function InventarioProdutos() {
                         dataFim={valores.dataFim}
                         onChange={setFilter}
                         erro={periodo.mensagem}
+                    />
+                    <SelectFilter
+                        rotulo="Vendas"
+                        valor={valores.maisVendidos}
+                        onChange={(valor) => setFilter('maisVendidos', valor)}
+                        opcoes={OPCOES_VENDAS}
                     />
                     <SelectFilter
                         rotulo="Ordem"

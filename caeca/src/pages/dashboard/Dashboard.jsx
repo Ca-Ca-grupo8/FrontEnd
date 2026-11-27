@@ -9,6 +9,7 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { Toast } from '../../components/ui/Toast';
 import { dashboardApi } from '../../service/dashboardApi';
 import { categoriaApi } from '../../service/categoriaApi';
+import { revendedoraApi } from '../../service/revendedoraApi';
 import style from './Dashboard.module.css';
 import { InputData } from '../../components/ui/InputData';
 
@@ -180,9 +181,9 @@ function GraficoMotivos({ titulo, dados }) {
     );
 }
 
-function RankingVendidas({ dados, porCategoria, onAcessar }) {
+function RankingVendidas({ dados, porCategoria, onAcessar, onVerMais }) {
     return (
-        <section className={style.card}>
+        <section className={style.card} style={{ display: 'flex', flexDirection: 'column' }}>
             <h3 className={style.cardTitle}>
                 {porCategoria ? 'Top 5 Categorias Mais Vendidas' : 'Top 5 Produtos Mais Vendidas'}
             </h3>
@@ -221,13 +222,22 @@ function RankingVendidas({ dados, porCategoria, onAcessar }) {
                     )}
                 </tbody>
             </table>
+            {/* Top 5 retorna no máximo 5: menos que isso não há o que ver a mais. */}
+            {dados.length >= 5 && (
+                <button
+                    onClick={onVerMais}
+                    style={{ display: 'block', width: 120, margin: 'auto auto 0', background: 'none', border: 'none', padding: 0, color: '#96205C', font: 'inherit', fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}
+                >
+                    Ver mais
+                </button>
+            )}
         </section>
     );
 }
 
-function RankingFrias({ dados, porCategoria, onAcessar }) {
+function RankingFrias({ dados, porCategoria, onAcessar, onVerMais }) {
     return (
-        <section className={style.card}>
+        <section className={style.card} style={{ display: 'flex', flexDirection: 'column' }}>
             <h3 className={style.cardTitle}>
                 {porCategoria ? 'Top 5 Categorias Mais Frias (Sem Giros)' : 'Top 5 Produtos Mais Frias (Sem Giros)'}
             </h3>
@@ -267,6 +277,61 @@ function RankingFrias({ dados, porCategoria, onAcessar }) {
                     )}
                 </tbody>
             </table>
+            {/* Top 5 retorna no máximo 5: menos que isso não há o que ver a mais. */}
+            {dados.length >= 5 && (
+                <button
+                    onClick={onVerMais}
+                    style={{ display: 'block', width: 120, margin: 'auto auto 0', background: 'none', border: 'none', padding: 0, color: '#96205C', font: 'inherit', fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}
+                >
+                    Ver mais
+                </button>
+            )}
+        </section>
+    );
+}
+
+// Ranking de revendedoras (rota antiga, RevendedoraRankingDto). Mesmo formato
+// dos rankings de joias: tabela com "Ver mais" centralizado no fim do card.
+function RankingRevendedoras({ titulo, dados, onAcessar, onVerMais }) {
+    return (
+        <section className={style.card} style={{ display: 'flex', flexDirection: 'column' }}>
+            <h3 className={style.cardTitle}>{titulo}</h3>
+            <table className={style.rankingTable}>
+                <thead>
+                    <tr>
+                        <th>Posição</th>
+                        <th>Revendedora</th>
+                        <th>Saídas</th>
+                        <th>Vendas líquidas</th>
+                        <th>Informações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {dados.map((item, i) => (
+                        <tr key={`${item.idRevendedora}-${i}`}>
+                            <td className={style.position}>{i + 1}</td>
+                            <td><span className={style.productName}>{item.nome}</span></td>
+                            <td>{item.totalSaidas}</td>
+                            <td>{item.vendasLiquidas}</td>
+                            <td>
+                                <button className={style.accessBtn} onClick={() => onAcessar(item)}>Acessar</button>
+                            </td>
+                        </tr>
+                    ))}
+                    {dados.length === 0 && (
+                        <tr><td colSpan={5}><div className={style.empty}>Sem dados para o período</div></td></tr>
+                    )}
+                </tbody>
+            </table>
+            {/* Top 5 retorna no máximo 5: menos que isso não há o que ver a mais. */}
+            {dados.length >= 5 && (
+                <button
+                    onClick={onVerMais}
+                    style={{ display: 'block', width: 120, margin: 'auto auto 0', background: 'none', border: 'none', padding: 0, color: '#96205C', font: 'inherit', fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}
+                >
+                    Ver mais
+                </button>
+            )}
         </section>
     );
 }
@@ -288,6 +353,8 @@ export function Dashboard() {
     const [motivosReentrada, setMotivosReentrada] = useState([]);
     const [topVendidos, setTopVendidos] = useState([]);
     const [topFrios, setTopFrios] = useState([]);
+    const [revendedorasVendidas, setRevendedorasVendidas] = useState([]);
+    const [revendedorasFrias, setRevendedorasFrias] = useState([]);
     const [entradasSaidas, setEntradasSaidas] = useState(null);
     // Categoria da última carga concluída. O select muda na hora, mas os
     // dados só trocam ao aplicar; sem isto o título do ranking mudaria
@@ -312,7 +379,16 @@ export function Dashboard() {
         };
 
         try {
-            const [saida, giroEstoque, frias, reentrada, saidas, vendidos, frios, exs] =
+            // Ranking de revendedoras usa yyyy-MM-dd e o mesmo categoriaId.
+            const comFiltroRevendedoras = (ordem) => ({
+                dataInicio: paraInput(filtros.inicio),
+                dataFim: paraInput(filtros.fim),
+                categoriaId: filtros.categoriaId || undefined,
+                ordem,
+                size: 5,
+            });
+
+            const [saida, giroEstoque, frias, reentrada, saidas, vendidos, frios, exs, revVendidas, revFrias] =
                 await Promise.all([
                     dashboardApi.buscarValorSaida(comFiltro),
                     dashboardApi.buscarGiroEstoque(comFiltro),
@@ -322,6 +398,8 @@ export function Dashboard() {
                     dashboardApi.buscarTopCinco(comFiltro),
                     dashboardApi.buscarTopCincoMaisFrios(comFiltro),
                     dashboardApi.buscarKpisEGrafico(comFiltro),
+                    revendedoraApi.buscarRankingMaisVendas(comFiltroRevendedoras('desc')),
+                    revendedoraApi.buscarRankingMaisVendas(comFiltroRevendedoras('asc')),
                 ]);
 
             setValorSaida(saida);
@@ -331,6 +409,8 @@ export function Dashboard() {
             setMotivosSaida(saidas ?? []);
             setTopVendidos(vendidos ?? []);
             setTopFrios(frios ?? []);
+            setRevendedorasVendidas(Array.isArray(revVendidas) ? revVendidas : revVendidas?.content ?? []);
+            setRevendedorasFrias(Array.isArray(revFrias) ? revFrias : revFrias?.content ?? []);
             setEntradasSaidas(exs ?? null);
             setCategoriaAplicada(filtros.categoriaId ?? '');
         } catch {
@@ -405,6 +485,24 @@ export function Dashboard() {
     const acessarProduto = (item) => navigate(`/joias/${item.id}`);
     const acessarVendidos = (item) =>
         categoriaAplicada ? acessarProduto(item) : acessarCategoria(item);
+
+    // "Ver mais" leva ao inventário já filtrado: mais vendidos (true) ou
+    // menos vendidos/frios (false), mantendo a categoria aplicada na dashboard.
+    const verInventario = (maisVendidos) => {
+        const params = new URLSearchParams({ maisVendidos: String(maisVendidos) });
+        if (categoriaAplicada) params.set('categoria', categoriaAplicada);
+        navigate(`/joias?${params.toString()}`);
+    };
+
+    // Revendedoras: "Acessar" abre o cadastro; "Ver mais" abre a listagem já
+    // ordenada (desc = mais vendidas, asc = menos vendidas).
+    const acessarRevendedora = (item) => navigate(`/contribuintes/revendedoras/${item.idRevendedora}`);
+    // Leva ordem e a categoria aplicada na dashboard, já preenchidos na listagem.
+    const verRevendedoras = (ordem) => {
+        const params = new URLSearchParams({ ordem });
+        if (categoriaAplicada) params.set('categoria', categoriaAplicada);
+        navigate(`/contribuintes/revendedoras?${params.toString()}`);
+    };
 
     return (
         <>
@@ -553,11 +651,29 @@ export function Dashboard() {
                         dados={topVendidos}
                         porCategoria={!categoriaAplicada}
                         onAcessar={acessarVendidos}
+                        onVerMais={() => verInventario(true)}
                     />
                     <RankingFrias
                         dados={topFrios}
                         porCategoria={!categoriaAplicada}
                         onAcessar={acessarProduto}
+                        onVerMais={() => verInventario(false)}
+                    />
+                </div>
+
+                {/* Rankings de revendedoras */}
+                <div className={style.rankingGrid} style={{ marginTop: 24 }}>
+                    <RankingRevendedoras
+                        titulo="Top 5 Revendedoras Mais Vendedoras"
+                        dados={revendedorasVendidas}
+                        onAcessar={acessarRevendedora}
+                        onVerMais={() => verRevendedoras('desc')}
+                    />
+                    <RankingRevendedoras
+                        titulo="Top 5 Revendedoras Menos Vendedoras"
+                        dados={revendedorasFrias}
+                        onAcessar={acessarRevendedora}
+                        onVerMais={() => verRevendedoras('asc')}
                     />
                 </div>
             </div>
