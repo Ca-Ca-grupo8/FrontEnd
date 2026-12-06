@@ -8,6 +8,7 @@ import {
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { EditarJoiaModal } from '../../components/modals/EditarJoiaModal'
+import { FotoAmpliada } from '../../components/ui/FotoAmpliada'
 import { emitirToast } from '../../utils/toastBus'
 import { joiaApi } from '../../service/joiaApi'
 import './JoiaDetalhes.css'
@@ -55,6 +56,7 @@ export function JoiaDetalhes() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
   const [editando, setEditando] = useState(false)
+  const [fotoAberta, setFotoAberta] = useState(false)
   const [versao, setVersao] = useState(0)
 
   useEffect(() => {
@@ -151,9 +153,28 @@ export function JoiaDetalhes() {
         onAtualizar={aoSalvar}
       />
 
+      <FotoAmpliada
+        aberto={fotoAberta}
+        url={joia.arquivo?.url}
+        alt={joia.nome}
+        onFechar={() => setFotoAberta(false)}
+      />
+
       <div className="jewelry-content">
         <section className="jewelry-hero" aria-label="Visão geral da joia">
-          <div className="jewelry-image" tabIndex={0} role="img" aria-label="Foto da joia">
+          <div
+            className="jewelry-image"
+            tabIndex={0}
+            role={joia.arquivo?.url ? 'button' : 'img'}
+            aria-label={joia.arquivo?.url ? 'Ampliar foto da joia' : 'Foto da joia'}
+            onClick={joia.arquivo?.url ? () => setFotoAberta(true) : undefined}
+            onKeyDown={joia.arquivo?.url ? (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                setFotoAberta(true)
+              }
+            } : undefined}
+          >
             {joia.arquivo?.url ? (
               <img src={joia.arquivo.url} alt={joia.nome} className="jewelry-photo" />
             ) : (
