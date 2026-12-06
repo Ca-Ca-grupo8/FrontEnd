@@ -24,6 +24,7 @@ export function SaidaJoia({ sugestao }) {
     const [isRevendedoraOpen, setIsRevendedoraOpen] = useState(false);
 
 
+    const [enviando, setEnviando] = useState(false);
     const [formValues, setFormValues] = useState({
         motivoSaidaId: "",
         joiaId: "",
@@ -97,6 +98,7 @@ export function SaidaJoia({ sugestao }) {
             idFornecedor: null
         };
 
+        setEnviando(true);
         try {
             await movimentacaoApi.realizarMovimentacao(payload);
             emitirToast({ message: "Saída registrada com sucesso!", type: "success" });
@@ -109,6 +111,8 @@ export function SaidaJoia({ sugestao }) {
             });
         } catch (error) {
             console.error("Erro ao realizar a saída da joia:", error);
+        } finally {
+            setEnviando(false);
         }
     };
 
@@ -182,7 +186,7 @@ export function SaidaJoia({ sugestao }) {
                 />
 
                 <div className={formStyles.acoes}>
-                    <Button type={"submit"} colorido={true}>
+                    <Button type={"submit"} colorido={true} loading={enviando}>
                         Realizar saída
                     </Button>
                 </div>

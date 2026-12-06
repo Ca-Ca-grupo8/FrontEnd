@@ -6,6 +6,7 @@ import { Button } from "../ui/Button";
 
 export function NovaRevendedoraModal({ isOpen, onClose }) {
     useFecharComEsc(isOpen, onClose);
+    const [enviando, setEnviando] = useState(false);
     const [formValues, setFormValues] = useState({
         nome: "",
         email: "",
@@ -30,6 +31,7 @@ export function NovaRevendedoraModal({ isOpen, onClose }) {
             enderecoId: Number(formValues.enderecoId) || null
         };
 
+        setEnviando(true);
         try {
             const response = await revendedoraApi.criarRevendedora(payload);
             console.log("Revendedora cadastrada:", response);
@@ -38,6 +40,8 @@ export function NovaRevendedoraModal({ isOpen, onClose }) {
             onClose();
         } catch (error) {
             console.error("Erro ao cadastrar revendedora:", error);
+        } finally {
+            setEnviando(false);
         }
     };
 
@@ -91,7 +95,7 @@ export function NovaRevendedoraModal({ isOpen, onClose }) {
                     />
 
                     <div className="modal-actions">
-                        <Button type="submit" colorido={true}>
+                        <Button type="submit" colorido={true} loading={enviando}>
                             Cadastrar revendedora
                         </Button>
                     </div>

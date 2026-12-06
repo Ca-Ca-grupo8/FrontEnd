@@ -13,6 +13,7 @@ import { tiposApi } from "../../service/tipoApi";
 export function NovaCategoriaModal({ isOpen, onClose }) {
     useFecharComEsc(isOpen, onClose);
     const [tiposMotivoOptions, setTiposMotivoOptions] = useState([]);
+    const [enviando, setEnviando] = useState(false);
     const [formValues, setFormValues] = useState({
         tipoCategoriaId: "",
         nomeCategoria: "",
@@ -86,6 +87,7 @@ export function NovaCategoriaModal({ isOpen, onClose }) {
             };
         }
 
+        setEnviando(true);
         try {
             const response = await metodoApi(payload);
             console.log("Cadastrado com sucesso:", response);
@@ -93,6 +95,8 @@ export function NovaCategoriaModal({ isOpen, onClose }) {
             onClose();
         } catch (error) {
             console.error("Erro ao cadastrar via mapa de API:", error);
+        } finally {
+            setEnviando(false);
         }
     };
 
@@ -137,7 +141,7 @@ export function NovaCategoriaModal({ isOpen, onClose }) {
                     />
 
                     <div className="modal-actions">
-                        <Button type="submit">Salvar e voltar</Button>
+                        <Button type="submit" loading={enviando}>Salvar e voltar</Button>
                     </div>
                 </form>
             </div>

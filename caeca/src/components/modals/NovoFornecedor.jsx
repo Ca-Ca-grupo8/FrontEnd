@@ -7,6 +7,7 @@ import { emitirToast } from "../../utils/toastBus";
 
 // Formulário em si, sem a casca de modal: pode ser usado inline ou dentro do modal
 export function FormNovoFornecedor({ onCriado, onSalvo }) {
+    const [enviando, setEnviando] = useState(false);
     const [formValues, setFormValues] = useState({
         nome: "",
         telefone: "",
@@ -23,6 +24,7 @@ export function FormNovoFornecedor({ onCriado, onSalvo }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        setEnviando(true);
         try {
             const fornecedorCriado = await fornecedorApi.criarFornecedor({
                 nome: formValues.nome,
@@ -36,6 +38,8 @@ export function FormNovoFornecedor({ onCriado, onSalvo }) {
             onSalvo?.();
         } catch {
             // Erro exibido pelo interceptor global.
+        } finally {
+            setEnviando(false);
         }
     };
 
@@ -69,7 +73,7 @@ export function FormNovoFornecedor({ onCriado, onSalvo }) {
             />
 
             <div className="modal-actions">
-                <Button type="submit" colorido={true}>
+                <Button type="submit" colorido={true} loading={enviando}>
                     Cadastrar fornecedor
                 </Button>
             </div>

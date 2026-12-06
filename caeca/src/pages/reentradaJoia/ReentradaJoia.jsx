@@ -19,6 +19,7 @@ export function ReentradaJoia() {
     const [revendedoras, setRevendedoras] = useState([]);
     const [joiasRevendedora, setJoiasRevendedora] = useState([]);
 
+    const [enviando, setEnviando] = useState(false);
     const [formValues, setFormValues] = useState({
         motivoReentradaId: "",
         joiaId: "",
@@ -153,6 +154,7 @@ export function ReentradaJoia() {
     }
 
     async function realizarReentrada(payload) {
+        setEnviando(true);
         try {
             const response = await movimentacaoApi.realizarMovimentacao(payload, null);
             emitirToast({ message: "Reentrada realizada com sucesso!", type: "success" });
@@ -165,6 +167,8 @@ export function ReentradaJoia() {
             return response;
         } catch (error) {
             console.error("Erro ao realizar reentrada:", error);
+        } finally {
+            setEnviando(false);
         }
     }
 
@@ -216,7 +220,7 @@ export function ReentradaJoia() {
             />
 
             <div className={formStyles.acoes}>
-                <Button type={"submit"} colorido={true}>Realizar reentrada</Button>
+                <Button type={"submit"} colorido={true} loading={enviando}>Realizar reentrada</Button>
                 <span className={formStyles.link}>
                     <p>Nova joia?</p>
                     <Link to="/movimentacoes?fluxo=entrada">Cadastrar nova joia</Link>

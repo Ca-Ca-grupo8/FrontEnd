@@ -17,6 +17,7 @@ export function EntradaJoiaExistente() {
     const [fornecedor, setFornecedor] = useState([]);
     const [motivos, setMotivos] = useState([]);
 
+    const [enviando, setEnviando] = useState(false);
     const [formValues, setFormValues] = useState({
         motivoEntradaId: "",
         joiaId: "",
@@ -113,6 +114,7 @@ export function EntradaJoiaExistente() {
     }
 
     async function realizarEntradaJoiaExistente(payload) {
+        setEnviando(true);
         try {
             const response = await movimentacaoApi.realizarMovimentacao(payload, null);
             emitirToast({ message: "Entrada realizada com sucesso!", type: "success" });
@@ -129,6 +131,8 @@ export function EntradaJoiaExistente() {
             return response;
         } catch (error) {
             console.error("Erro ao realizar entrada da joia existente:", error);
+        } finally {
+            setEnviando(false);
         }
     }
 
@@ -239,7 +243,7 @@ export function EntradaJoiaExistente() {
                 </SelectField>
 
                 <div className={formStyles.acoes}>
-                    <Button type={"submit"} colorido={true}>Realizar entrada</Button>
+                    <Button type={"submit"} colorido={true} loading={enviando}>Realizar entrada</Button>
                     <p className={formStyles.nota}>
                         <span className={formStyles.asterisco}>*</span> Campos obrigatórios
                     </p>

@@ -140,7 +140,7 @@ export function PrimeiroAcesso() {
               <div className={styles.acoes}>
                 <Button
                   colorido={true}
-                  disabled={isReenviando}
+                  loading={isReenviando}
                   onClick={handleReenviar}
                 >
                   {isReenviando ? "Enviando..." : "Reenviar link"}
@@ -203,7 +203,7 @@ export function PrimeiroAcesso() {
           {erroForm && <p className={styles.erroForm}>{erroForm}</p>}
 
           <div className={styles.submit}>
-            <Button type={"submit"} colorido={true} disabled={isSubmitting}>
+            <Button type={"submit"} colorido={true} loading={isSubmitting}>
               {isSubmitting ? "Enviando..." : "Definir senha"}
             </Button>
           </div>

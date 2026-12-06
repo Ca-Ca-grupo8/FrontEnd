@@ -40,7 +40,7 @@ export function ConfirmarAcaoModal({ pendente, carregando = false, onConfirmar, 
                 </div>
 
                 <div className="modal-actions">
-                    <Button type="button" colorido={true} onClick={onConfirmar} disabled={carregando}>
+                    <Button type="button" colorido={true} onClick={onConfirmar} loading={carregando}>
                         {carregando ? "Aguarde..." : (pendente.textoConfirmar ?? "Confirmar")}
                     </Button>
                 </div>

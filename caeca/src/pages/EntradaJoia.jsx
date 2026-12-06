@@ -23,6 +23,7 @@ export function EntradaJoia() {
     const [categoria, setCategoria] = useState([]);
     const [fornecedor, setFornecedor] = useState([]);
 
+    const [enviando, setEnviando] = useState(false);
     const [formValues, setFormValues] = useState({
         motivoEntradaId: "",
         nomePeca: "",
@@ -110,6 +111,7 @@ export function EntradaJoia() {
     }
 
     async function cadastrarJoia(payload, image) {
+        setEnviando(true);
         try {
             const response = await movimentacaoApi.realizarMovimentacao(payload, image);
             emitirToast({ message: "Cadastro realizado com sucesso!", type: "success" });
@@ -130,6 +132,8 @@ export function EntradaJoia() {
             return response;
         } catch (error) {
             console.error(error)
+        } finally {
+            setEnviando(false);
         }
     }
 
@@ -258,7 +262,7 @@ export function EntradaJoia() {
                 </div>
 
                 <div className={formStyles.acoes}>
-                    <Button type={"submit"} colorido={true}>Confirmar</Button>
+                    <Button type={"submit"} colorido={true} loading={enviando}>Confirmar</Button>
                     <span className={formStyles.link}>
                         <p>Jóia existente?</p>
                         <Link to="/movimentacoes?fluxo=entrada-existente">Atualizar Estoque</Link>

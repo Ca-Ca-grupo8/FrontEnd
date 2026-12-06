@@ -277,7 +277,7 @@ export function FormRevendedora() {
             </div>
 
             <div className={formStyles.acoes}>
-                <Button type="submit" colorido={true} disabled={isSubmitting}>
+                <Button type="submit" colorido={true} loading={isSubmitting}>
                     {isSubmitting ? "Cadastrando..." : "Cadastrar revendedora"}
                 </Button>
             </div>

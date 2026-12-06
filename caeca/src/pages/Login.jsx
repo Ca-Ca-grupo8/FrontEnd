@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 export function Login() {
   const navigate = useNavigate();
 
+  const [enviando, setEnviando] = useState(false);
   const [formValues, setFormValues] = useState({
     email: "",
     senha: "",
@@ -30,6 +31,7 @@ export function Login() {
   };
 
   async function login(payload) {
+    setEnviando(true);
     try {
       const resposta = await usuarioApi.login(payload)
 
@@ -47,6 +49,8 @@ export function Login() {
       return
     } catch (error) {
       emitirToast({ message: extrairMensagemErro(error, "Erro inesperado ocorreu!"), type: "error" })
+    } finally {
+      setEnviando(false);
     }
   }
 
@@ -80,7 +84,7 @@ export function Login() {
             />
 
             <div className="login-submit">
-              <Button type={"submit"} colorido={true}>
+              <Button type={"submit"} colorido={true} loading={enviando}>
                 Entrar
               </Button>
             </div>

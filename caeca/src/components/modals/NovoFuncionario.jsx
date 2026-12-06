@@ -8,6 +8,7 @@ import { OPCOES_PERFIL } from "../../utils/perfilOpcoes";
 
 // Formulário em si, sem a casca de modal: pode ser usado inline ou dentro do modal
 export function FormNovoFuncionario({ onSalvo }) {
+    const [enviando, setEnviando] = useState(false);
     const [formValues, setFormValues] = useState({
         nome: "",
         email: "",
@@ -24,6 +25,7 @@ export function FormNovoFuncionario({ onSalvo }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        setEnviando(true);
         try {
             await usuarioApi.criarConvite({
                 nome: formValues.nome,
@@ -39,6 +41,8 @@ export function FormNovoFuncionario({ onSalvo }) {
             onSalvo?.();
         } catch {
             // erro exibido pelo interceptor global
+        } finally {
+            setEnviando(false);
         }
     };
 
@@ -71,7 +75,7 @@ export function FormNovoFuncionario({ onSalvo }) {
             />
 
             <div className="modal-actions">
-                <Button type="submit" colorido={true}>
+                <Button type="submit" colorido={true} loading={enviando}>
                     Cadastrar funcionário
                 </Button>
             </div>
