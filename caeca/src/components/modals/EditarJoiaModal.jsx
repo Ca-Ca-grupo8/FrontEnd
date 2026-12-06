@@ -11,6 +11,9 @@ import { joiaApi } from "../../service/joiaApi";
 import { useConfirmacao } from "../../hooks/useConfirmacao";
 import { ConfirmarAcaoModal } from "./ConfirmarAcaoModal";
 import { somenteInteiros } from '../../utils/quantidade';
+import { SeletorImagem } from "../ui/SeletorImagem";
+import { arquivoApi } from "../../service/arquivoApi";
+import './EditarJoiaModal.css';
 
 const inicializarForm = (joia) => ({
     nome: joia?.nome || "",
@@ -29,11 +32,15 @@ export function EditarJoiaModal({ isOpen, onClose, joia, onAtualizar }) {
     const [materiais, setMateriais] = useState([]);
     const [categorias, setCategorias] = useState([]);
     const [formValues, setFormValues] = useState(() => inicializarForm(joia));
+    const [novaFoto, setNovaFoto] = useState(null);
     const [ultimaAbertura, setUltimaAbertura] = useState(isOpen);
 
     if (isOpen !== ultimaAbertura) {
         setUltimaAbertura(isOpen);
-        if (isOpen) setFormValues(inicializarForm(joia));
+        if (isOpen) {
+            setFormValues(inicializarForm(joia));
+            setNovaFoto(null);
+        }
     }
 
     useEffect(() => {
@@ -70,6 +77,9 @@ export function EditarJoiaModal({ isOpen, onClose, joia, onAtualizar }) {
     const salvar = async (payload) => {
         try {
             await joiaApi.atualizarJoia(joia.id, payload);
+            if (novaFoto) {
+                await arquivoApi.atualizarFotoJoia(joia.id, novaFoto);
+            }
             onAtualizar();
             onClose();
         } catch (error) {
@@ -93,7 +103,7 @@ export function EditarJoiaModal({ isOpen, onClose, joia, onAtualizar }) {
 
         confirmacao.solicitar({
             titulo: "Salvar alterações",
-            mensagem: `Deseja salvar as alterações da joia "${formValues.nome}"?`,
+            mensagem: `Deseja salvar as alterações da joia "${formValues.nome}"?${novaFoto ? " A foto atual será substituída." : ""}`,
             textoConfirmar: "Salvar",
             executar: () => salvar(payload),
         });
@@ -160,6 +170,23 @@ export function EditarJoiaModal({ isOpen, onClose, joia, onAtualizar }) {
                         value={formValues.precoFinal}
                         onChange={(e) => handleChange("precoFinal", e.target.value)}
                     />
+
+                    <div className="foto-joia">
+                        <span className="foto-joia-rotulo">Foto</span>
+
+                        {joia?.arquivo?.url && !novaFoto && (
+                            <div className="foto-joia-atual">
+                                <img src={joia.arquivo.url} alt={`Foto atual de ${joia.nome}`} />
+                                <span>Foto atual. Escolha outra abaixo para substituir.</span>
+                            </div>
+                        )}
+
+                        <SeletorImagem
+                            label={joia?.arquivo?.url ? "Escolher nova foto" : "Adicionar foto"}
+                            value={novaFoto}
+                            onChange={setNovaFoto}
+                        />
+                    </div>
 
                     <label className="modal-checkbox">
                         <input

@@ -1,0 +1,29 @@
+.foto-joia {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.foto-joia-rotulo {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.foto-joia-atual {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.foto-joia-atual img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #d0d5dd;
+}
+
+.foto-joia-atual span {
+    font-size: 13px;
+    color: #667085;
+}
