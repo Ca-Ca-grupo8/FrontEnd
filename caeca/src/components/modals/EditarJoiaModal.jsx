@@ -113,7 +113,7 @@ export function EditarJoiaModal({ isOpen, onClose, joia, onAtualizar }) {
 
     return (
         <div className="modal-overlay">
-            <div className="modal-container">
+            <div className="modal-container modal-container-editar-joia">
                 <button className="modal-close-btn" onClick={onClose}>×</button>
 
                 <div className="modal-header">

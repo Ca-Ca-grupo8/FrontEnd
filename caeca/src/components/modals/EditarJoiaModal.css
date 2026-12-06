@@ -27,3 +27,25 @@
     font-size: 13px;
     color: #667085;
 }
+
+/* O modal tem muitos campos (com a foto, passa da altura da tela): limita a altura e
+   deixa só o formulário rolar, mantendo o título e o botão de fechar sempre visíveis. */
+.modal-container-editar-joia {
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-container-editar-joia .modal-header {
+    flex-shrink: 0;
+}
+
+.modal-container-editar-joia .modal-form {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    /* respiro para o foco dos campos não ser cortado pela rolagem */
+    padding: 4px 8px 4px 4px;
+    margin-right: -8px;
+}
+
