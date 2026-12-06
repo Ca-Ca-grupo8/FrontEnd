@@ -1,0 +1,148 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.inputOculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* estado vazio: mesma aparência da área tracejada anterior */
+.area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 90px;
+  padding: 18px 24px;
+  background-color: #F8F9FA;
+  border: 2px dashed #B3B3B3;
+  border-radius: 8px;
+  color: #666666;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.area small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #8a8a8a;
+}
+
+.area:hover,
+.areaAtiva {
+  background-color: #F5E8EF;
+  border-color: #A81A63;
+  color: #A81A63;
+}
+
+.inputOculto:focus-visible + .area,
+.inputOculto:focus-visible + .escolhida {
+  outline: 2px solid #A81A63;
+  outline-offset: 2px;
+}
+
+/* estado com imagem escolhida */
+.escolhida {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background-color: #FFFFFF;
+  border: 1px solid #E5D3DC;
+  border-radius: 8px;
+}
+
+.miniatura {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+  background-color: #F1E6EC;
+}
+
+.detalhes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nome {
+  overflow: hidden;
+  color: #2b2b2b;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tamanho {
+  color: #757575;
+  font-size: 12px;
+}
+
+.acoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.botaoSecundario,
+.botaoRemover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: #FFFFFF;
+  border: 1px solid #A81A63;
+  border-radius: 6px;
+  color: #A81A63;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.botaoSecundario:hover,
+.botaoRemover:hover {
+  background-color: #F5E8EF;
+}
+
+.botaoRemover {
+  border-color: #C92A2A;
+  color: #C92A2A;
+}
+
+.botaoRemover:hover {
+  background-color: #FDECEC;
+}
+
+.erro {
+  margin: 0;
+  color: #C92A2A;
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .escolhida {
+    flex-wrap: wrap;
+  }
+
+  .acoes {
+    width: 100%;
+  }
+}

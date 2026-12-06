@@ -127,7 +127,7 @@ export function Fornecedor() {
     <>
       {toast && <Toast message={toast.message} onClose={() => setToast(null)} />}
       <PerfilPessoa
-        titulo="Informações sobre a fornecedora"
+        titulo="Informações sobre o fornecedor"
         ariaLabel="Dados da fornecedora"
         estado={estado}
         acoes={usuarioEhAdmin() && fornecedor && (

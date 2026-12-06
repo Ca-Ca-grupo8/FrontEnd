@@ -1,0 +1,41 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60vh;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.codigo {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(4rem, 14vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #9C2863;
+}
+
+.titulo {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: #333;
+}
+
+.texto {
+  max-width: 440px;
+  color: #757575;
+  line-height: 1.5;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.acoes button {
+  min-width: 160px;
+}

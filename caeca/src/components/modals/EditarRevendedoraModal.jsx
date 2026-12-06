@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useFecharComEsc } from "../../hooks/useFecharComEsc";
 import "../../styles/novaCategoria.css";
 import "./EditarRevendedoraModal.css";
 import { revendedoraApi } from "../../service/revendedoraApi";
@@ -361,6 +362,7 @@ function ModalEditarRevendedora({ onClose, revendedora, id, onAtualizar }) {
 }
 
 export function EditarRevendedoraModal({ isOpen, onClose, revendedora, id, onAtualizar }) {
+    useFecharComEsc(isOpen, onClose);
     if (!isOpen || !revendedora) return null;
 
     return (

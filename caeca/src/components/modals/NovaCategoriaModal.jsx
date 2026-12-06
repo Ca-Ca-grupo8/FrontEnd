@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useFecharComEsc } from "../../hooks/useFecharComEsc";
 import '../../styles/novaCategoria.css'
 import { SelectField } from "../ui/SelectField";
 import { InputField } from "../ui/InputField";
@@ -10,6 +11,7 @@ import { motivoApi } from "../../service/motivoApi";
 import { tiposApi } from "../../service/tipoApi";
 
 export function NovaCategoriaModal({ isOpen, onClose }) {
+    useFecharComEsc(isOpen, onClose);
     const [tiposMotivoOptions, setTiposMotivoOptions] = useState([]);
     const [formValues, setFormValues] = useState({
         tipoCategoriaId: "",

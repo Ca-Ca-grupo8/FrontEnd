@@ -10,6 +10,7 @@ import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { ToastHost } from './components/feedback/ToastHost.jsx';
 
 import { Login } from './pages/Login.jsx';
+import { NotFound } from './pages/NotFound.jsx';
 import { PrimeiroAcesso } from './pages/primeiroAcesso/PrimeiroAcesso.jsx';
 import { Home } from './pages/home/Home.jsx';
 import { Dashboard } from './pages/dashboard/Dashboard.jsx';
@@ -79,7 +80,7 @@ const router = createBrowserRouter([
       },
       {
         path: '/contribuintes/fornecedores/:id',
-        element: <Fornecedor />,
+        element: <AdminRoute><Fornecedor /></AdminRoute>,
       },
       {
         path: '/contribuintes/funcionarios',
@@ -128,6 +129,10 @@ const router = createBrowserRouter([
       {
         path: '/joias/maletas/:id',
         element: <MaletaDetalhes />,
+      },
+      {
+        path: '*',
+        element: <NotFound />,
       }
     ],
   },

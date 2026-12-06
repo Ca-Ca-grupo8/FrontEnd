@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useFecharComEsc } from "../../hooks/useFecharComEsc";
 import { funcionarioApi } from "../../service/funcionarioApi";
 import { InputField } from "../ui/InputField";
 import { SelectField } from "../ui/SelectField";
@@ -140,6 +141,7 @@ function FormEditarFuncionario({ funcionario, propriaConta, onSalvo }) {
 }
 
 export function EditarFuncionarioModal({ isOpen, onClose, funcionario, propriaConta, onAtualizar }) {
+    useFecharComEsc(isOpen, onClose);
     if (!isOpen || !funcionario) return null;
 
     const handleSalvo = () => {

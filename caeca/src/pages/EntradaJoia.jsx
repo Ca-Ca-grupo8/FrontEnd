@@ -4,6 +4,7 @@ import { banhoApi } from "../service/banhoApi";
 import { FormFlat } from "../components/layout/FormFlat";
 import formStyles from "../components/layout/FormFlat.module.css";
 import { InputField } from "../components/ui/InputField";
+import { SeletorImagem } from "../components/ui/SeletorImagem";
 import { SelectField } from "../components/ui/SelectField";
 import { Button } from "../components/ui/Button";
 import { materialApi } from "../service/materialApi";
@@ -215,6 +216,7 @@ export function EntradaJoia() {
                 <InputField
                     label={"Preço original (custo)"}
                     type={"number"}
+                    step={"0.01"}
                     placeholder={"Ex: 45.50"}
                     required={true}
                     min="0"
@@ -226,6 +228,7 @@ export function EntradaJoia() {
                 <InputField
                     label={"Preço do banho"}
                     type={"number"}
+                    step={"0.01"}
                     placeholder={"Ex: 12.00"}
                     required={true}
                     min="0"
@@ -237,6 +240,7 @@ export function EntradaJoia() {
                 <InputField
                     label={"Multiplicador (Ganho)"}
                     type={"number"}
+                    step={"0.01"}
                     placeholder={"Ex: 1.5"}
                     required={true}
                     min="0"
@@ -246,12 +250,11 @@ export function EntradaJoia() {
                 />
 
                 <div className={formStyles.inteiro}>
-                    <InputField
+                    <SeletorImagem
                         label={"Escolha uma imagem"}
-                        type={"file"}
-                        required={false}
-                        onChange={(e) => handleChange("imagem", e.target.files[0])}>
-                    </InputField>
+                        value={formValues.imagem}
+                        onChange={(arquivo) => handleChange("imagem", arquivo)}
+                    />
                 </div>
 
                 <div className={formStyles.acoes}>

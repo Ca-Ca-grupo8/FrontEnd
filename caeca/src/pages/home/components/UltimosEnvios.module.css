@@ -26,6 +26,8 @@
 
 .lista {
     display: grid;
+    /* sem isto a coluna cresce até caber o texto sem quebra e a data vaza do cartão */
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     margin: 0;
     padding: 0;
@@ -34,6 +36,7 @@
 
 .item {
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: 14px;
     padding-bottom: 14px;

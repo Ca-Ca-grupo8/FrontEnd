@@ -197,6 +197,7 @@ export function EntradaJoiaExistente() {
                 <InputField
                     label={"Preço Original (Custo)"}
                     type={"number"}
+                    step={"0.01"}
                     placeholder={"Value"}
                     required={true}
                     min="0"
@@ -208,6 +209,7 @@ export function EntradaJoiaExistente() {
                 <InputField
                     label={"Preço do banho"}
                     type={"number"}
+                    step={"0.01"}
                     placeholder={"Value"}
                     required={true}
                     min="0"
@@ -219,6 +221,7 @@ export function EntradaJoiaExistente() {
                 <InputField
                     label={"Multiplicador"}
                     type={"number"}
+                    step={"0.01"}
                     placeholder={"Value"}
                     required={true}
                     min="0"

@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useFecharComEsc } from "../../hooks/useFecharComEsc";
 import { revendedoraApi } from "../../service/revendedoraApi"; // Importando a API correta
 import { InputField } from "../ui/InputField";
 import { Button } from "../ui/Button";
 
 export function NovaRevendedoraModal({ isOpen, onClose }) {
+    useFecharComEsc(isOpen, onClose);
     const [formValues, setFormValues] = useState({
         nome: "",
         email: "",

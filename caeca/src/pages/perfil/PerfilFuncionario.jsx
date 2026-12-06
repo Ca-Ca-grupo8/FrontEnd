@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button'
 import { EditarFuncionarioModal } from '../../components/modals/EditarFuncionarioModal'
 import { AreasAcesso, PerfilPessoa } from '../../components/ui/PerfilPessoa'
 import { funcionarioApi } from '../../service/funcionarioApi'
+import { usuarioApi } from '../../service/usuarioApi'
 import { funcionarioMapper } from '../../utils/funcionarioMapper'
 import { obterIniciais } from '../../utils/obterIniciais'
 
@@ -44,7 +45,11 @@ export function PerfilFuncionario({ id, titulo, propriaConta }) {
       try {
         setCarregando(true)
         setErro(false)
-        const dadosBrutos = await funcionarioApi.buscarPorId(id)
+        // Na própria conta usa /usuarios/me: o backend só libera GET /usuarios/{id} para administradores,
+        // então o funcionário recebia 403 ao abrir o próprio perfil.
+        const dadosBrutos = propriaConta
+          ? (await usuarioApi.getMe())?.data
+          : await funcionarioApi.buscarPorId(id)
 
         if (!ignore) {
           const dadosFormatados = funcionarioMapper.toView(dadosBrutos)
@@ -59,7 +64,7 @@ export function PerfilFuncionario({ id, titulo, propriaConta }) {
 
     carregarFuncionario()
     return () => { ignore = true }
-  }, [id, versao])
+  }, [id, versao, propriaConta])
 
   const estado = carregando
     ? 'Carregando dados do(a) funcionário(a)…'

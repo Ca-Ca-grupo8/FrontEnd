@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Gem, Users, History, TrendingUp, Home, Menu, X, User, LogOut } from 'lucide-react';
 import '../../styles/Header.css';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import api from '../../service/api';
 import { usuarioApi } from '../../service/usuarioApi';
 import { HttpStatusCode } from 'axios';
@@ -13,7 +13,14 @@ export function Header({ avatarImg }) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const estaNaHome = pathname === '/';
+
+  // Com o menu lateral aberto (mobile) a página de fundo não deve rolar
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [isOpen]);
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -50,7 +57,7 @@ export function Header({ avatarImg }) {
     <nav className="header-nav">
       
       <div className={`user-profile-wrapper ${activeDropdown === 'perfil' ? 'show-dropdown' : ''}`}>
-        <div className="user-profile" onClick={() => toggleDropdown('perfil')} style={{ cursor: 'pointer' }}>
+        <div className="user-profile" onClick={() => { setIsOpen(false); toggleDropdown('perfil'); }} style={{ cursor: 'pointer' }}>
           {avatarImg ? (
             <img src={avatarImg} alt="Foto de perfil" className="user-avatar" />
           ) : (
@@ -72,7 +79,7 @@ export function Header({ avatarImg }) {
         </div>
       </div>
 
-      <button className="menu-toggle" onClick={toggleMenu} aria-label="Toggle menu">
+      <button className="menu-toggle" onClick={toggleMenu} aria-label="Abrir ou fechar menu" aria-expanded={isOpen}>
         {isOpen ? <X size={28} /> : <Menu size={28} />}
       </button>
 

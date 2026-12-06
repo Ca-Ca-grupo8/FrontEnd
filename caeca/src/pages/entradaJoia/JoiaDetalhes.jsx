@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import {
   Gem,
-  History,
   Package,
   Truck,
 } from 'lucide-react'
@@ -184,14 +183,6 @@ export function JoiaDetalhes() {
                 <span className="stat-label">Preço de venda</span>
                 <span className="price-value">{formatarMoeda(joia.preco)}</span>
               </div>
-              <button
-                className="history-button"
-                type="button"
-                aria-label="Ver histórico de preço do produto"
-                title="Histórico de preço"
-              >
-                <History size={17} strokeWidth={1.75} />
-              </button>
             </div>
           </div>
         </section>

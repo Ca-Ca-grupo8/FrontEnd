@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useFecharComEsc } from "../../hooks/useFecharComEsc";
 import { fornecedorApi } from "../../service/fornecedorApi";
 import { InputField } from "../ui/InputField";
 import { Button } from "../ui/Button";
@@ -77,6 +78,7 @@ export function FormNovoFornecedor({ onCriado, onSalvo }) {
 }
 
 export function NovoFornecedorModal({ isOpen, onClose, onCriado }) {
+    useFecharComEsc(isOpen, onClose);
     if (!isOpen) return null;
 
     return (

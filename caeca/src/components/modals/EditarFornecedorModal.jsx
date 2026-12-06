@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useFecharComEsc } from "../../hooks/useFecharComEsc";
 import { fornecedorApi } from "../../service/fornecedorApi";
 import { InputField } from "../ui/InputField";
 import { Button } from "../ui/Button";
@@ -120,6 +121,7 @@ function FormEditarFornecedor({ fornecedor, onSalvo }) {
 }
 
 export function EditarFornecedorModal({ isOpen, onClose, fornecedor, onAtualizar }) {
+    useFecharComEsc(isOpen, onClose);
     if (!isOpen || !fornecedor) return null;
 
     const handleSalvo = () => {

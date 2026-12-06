@@ -290,8 +290,7 @@
     transform: rotate(45deg);
   }
 
-  .nav-item-wrapper .dropdown-menu,
-  .user-profile-wrapper .profile-dropdown {
+  .nav-item-wrapper .dropdown-menu {
     position: static;
     transform: none;
     width: 100%;
@@ -310,13 +309,27 @@
     padding: 6px 0;
   }
 
-  .dropdown-menu a {
+  .nav-item-wrapper .dropdown-menu a {
     color: rgba(255, 255, 255, 0.9);
     padding: 12px 24px 12px 64px;
   }
 
-  .dropdown-menu a:hover {
+  .nav-item-wrapper .dropdown-menu a:hover {
     background-color: rgba(0, 0, 0, 0.15);
     color: #ffffff;
+  }
+
+  /* O header é fixo no mobile: empurra o conteúdo para não ficar por baixo dele */
+  .main-content {
+    padding-top: 80px;
+  }
+
+  /* Menu do avatar (Meu Perfil / Sair) abre logo abaixo do header, como no desktop */
+  .user-profile-wrapper .profile-dropdown {
+    top: 80px;
+    left: 16px;
+    width: 220px;
+    min-width: 0;
+    border-radius: 0 0 8px 8px;
   }
 }

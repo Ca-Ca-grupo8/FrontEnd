@@ -15,6 +15,11 @@ import { DateRangeFilter } from '../../components/ui/filters/DateRangeFilter';
 import { useListFilters } from '../../hooks/useListFilters';
 import { validarPeriodo } from '../../utils/validarPeriodo';
 
+function formatarMoeda(valor) {
+    if (valor === null || valor === undefined || Number.isNaN(Number(valor))) return "-";
+    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(valor));
+}
+
 const FILTROS_PADRAO = {
     tipo: TIPO_MOVIMENTACAO.TODOS,
     nome: '',
@@ -68,7 +73,7 @@ export function MovimentacaoEstoque() {
         return () => controller.abort();
     }, [valores, pagina, periodo.valido, chaveConsulta]);
 
-    const colunas = ["DATA", "PRODUTO", "TIPO", "QUANTIDADE"];
+    const colunas = ["DATA", "PRODUTO", "TIPO", "QUANTIDADE", "PREÇO UNIT."];
 
     const funcaoRender =
     {
@@ -122,6 +127,11 @@ export function MovimentacaoEstoque() {
                             {row.quantidade ? row.quantidade : '-'}
                         </span>
                     );
+                }
+
+                case 'PREÇO UNIT.': {
+                    // O backend só informa o preço de saída; entradas e reentradas ficam sem valor
+                    return <span>{formatarMoeda(row.precoSaida)}</span>;
                 }
 
                 default:

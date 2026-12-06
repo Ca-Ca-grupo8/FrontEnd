@@ -76,7 +76,7 @@ export function Movimentacoes() {
 
     return (
         <div className={styles.page}>
-            <PageHeader titulo="Fornecedores" subtitulo="Gerencie seus parceiros de fornecimento"> </PageHeader>
+            <PageHeader titulo="Movimentações" subtitulo="Registre entradas, saídas e reentradas de joias"> </PageHeader>
 
             <div className={styles.layout}>
                 <nav className={styles.nav} aria-label="Tipos de movimentação">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useFecharComEsc } from "../../hooks/useFecharComEsc";
 import '../../styles/novaCategoria.css'
 import { SelectField } from "../ui/SelectField";
 import { InputField } from "../ui/InputField";
@@ -16,13 +17,14 @@ const inicializarForm = (joia) => ({
     quantidade: joia?.quantidade ?? "",
     quantidadeMinima: joia?.quantidadeMinima ?? "",
     categoriaId: joia?.categoria?.id ?? "",
-    banhoId: joia?.banho?.id ?? "",
-    materialId: joia?.material?.id ?? "",
+    banhoId: joia?.banho?.id ?? joia?.banho?.idBanho ?? "",
+    materialId: joia?.material?.id ?? joia?.material?.idMaterial ?? "",
     precoFinal: joia?.preco ?? "",
     ativo: joia?.ativo ?? joia?.isAtivo ?? true
 });
 
 export function EditarJoiaModal({ isOpen, onClose, joia, onAtualizar }) {
+    useFecharComEsc(isOpen, onClose);
     const [banhos, setBanhos] = useState([]);
     const [materiais, setMateriais] = useState([]);
     const [categorias, setCategorias] = useState([]);
